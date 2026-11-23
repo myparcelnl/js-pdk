@@ -21,6 +21,7 @@ import {createCarrierField} from './fields/createCarrierField';
 import {
   createDigitalStampRangeField,
   createDimensionFields,
+  createIncotermsField,
   createLabelAmountField,
   createPackageTypeField,
 } from './fields';
@@ -29,6 +30,7 @@ import {
   FIELD_CARRIER,
   FIELD_DELIVERY_TYPE,
   FIELD_HEIGHT,
+  FIELD_INCOTERMS,
   FIELD_LABEL_AMOUNT,
   FIELD_LENGTH,
   FIELD_MANUAL_WEIGHT,
@@ -123,6 +125,7 @@ const buildDynamicRefs = (order: Plugin.ModelContextOrderDataContext, optionKeys
   refs[FIELD_LENGTH] = get(order, FIELD_LENGTH);
   refs[FIELD_WIDTH] = get(order, FIELD_WIDTH);
   refs[FIELD_HEIGHT] = get(order, FIELD_HEIGHT);
+  refs[FIELD_INCOTERMS] = get(order, FIELD_INCOTERMS);
 
   // Dynamic shipment option refs from carrier options
   for (const key of optionKeys) {
@@ -147,6 +150,7 @@ const createShipmentOptionsFields = (
     createLabelAmountField(refs),
     createDigitalStampRangeField(refs, order),
     ...createDimensionFields(refs),
+    createIncotermsField(refs),
   ];
 
   // Dynamic shipment option fields — driven by carrier.options
