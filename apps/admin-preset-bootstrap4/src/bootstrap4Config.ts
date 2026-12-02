@@ -13,6 +13,7 @@ export const bootstrap4Config: AdminConfigurationPreset = {
     textCenter: 'text-center',
     textColorError: 'text-danger',
     textColorSuccess: 'text-success',
+    visuallyHidden: 'sr-only',
   },
 
   /**

@@ -106,4 +106,20 @@ describe('ShipmentOptionsBox', () => {
     // Hybrid actions still appear regardless of the exported flag.
     expect(ids).toContain(AdminAction.OrdersExport);
   });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('shows the full pickup location once (exported: %s, in the form: %s)', (exported, inForm) => {
+    config.global.stubs.PickupLocation = true;
+    mockedUseOrderMode.mockReturnValue(computed(() => OrderMode.OrderV1));
+    const deliveryOptions = {deliveryType: 'PICKUP_DELIVERY', pickupLocation: {locationName: 'Test'}};
+    mockOrderData(mockedUseOrderData, {deliveryOptions, exported});
+    const wrapper = mount(ShipmentOptionsBox, {global: {renderStubDefaultSlot: true}});
+    const pickupLocations = wrapper.findAllComponents({name: 'PickupLocation'});
+
+    expect(pickupLocations).toHaveLength(1);
+    expect(pickupLocations[0].props()).toEqual({deliveryOptions, full: true});
+    expect(Boolean(pickupLocations[0].element.closest('form'))).toBe(inForm);
+  });
 });

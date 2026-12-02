@@ -78,6 +78,10 @@ export type AdminConfiguration = {
     textCenter?: string;
     textColorError?: string;
     textColorSuccess?: string;
+    /**
+     * Hides text visually but keeps it for screen readers. Without it, that text is not rendered.
+     */
+    visuallyHidden?: string;
     whitespaceNoWrap?: string;
   };
 
