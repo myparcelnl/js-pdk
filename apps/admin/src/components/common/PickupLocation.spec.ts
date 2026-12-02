@@ -72,9 +72,10 @@ describe('PickupLocation', () => {
       props: {deliveryOptions: pickupDeliveryOptions('PICKUP_DELIVERY', 'A'), full: true},
     });
 
-    expect(wrapper.html()).toContain(
-      '<b>Pakketautomaat Polderpleingarage</b><br>Polderplein 105 A<br>2132 BE Hoofddorp',
-    );
+    expect(wrapper.find('strong').text()).toBe('Pakketautomaat Polderpleingarage');
+    expect(wrapper.findAll('br')).toHaveLength(2);
+    expect(wrapper.text()).toContain('Polderplein 105 A');
+    expect(wrapper.text()).toContain('2132 BE Hoofddorp');
   });
 
   it('renders nothing for home delivery', () => {

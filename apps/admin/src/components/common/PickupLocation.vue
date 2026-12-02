@@ -2,16 +2,20 @@
   <div
     v-if="full && pickupLocation"
     v-test="$.type.__name">
-    <b>{{ pickupLocation.locationName }}</b
-    ><br />{{ streetLine }}<br />{{ postalCodeCity }}
+    <strong>{{ pickupLocation.locationName }}</strong>
+    <br />
+    {{ streetLine }}
+    <br />
+    {{ postalCodeCity }}
   </div>
 
   <span
     v-else-if="pickupLocation"
     v-test="$.type.__name"
     :title="fullAddress">
-    <b>{{ pickupLocation.locationName }}</b
-    ><br />{{ pickupLocation.city }}
+    <strong>{{ pickupLocation.locationName }}</strong>
+    <br />
+    {{ pickupLocation.city }}
 
     <span
       v-if="config.cssUtilities?.visuallyHidden"
@@ -22,7 +26,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed} from 'vue';
+import {computed, toValue} from 'vue';
 import {type Shipment} from '@myparcel-dev/pdk-common';
 import {isPickupDeliveryType} from '../../utils';
 import {useAdminConfig} from '../../composables';
@@ -44,16 +48,16 @@ const pickupLocation = computed(() => {
 });
 
 const streetLine = computed(() => {
-  const location = pickupLocation.value;
+  const location = toValue(pickupLocation);
 
   return [location?.street, location?.number, location?.numberSuffix].filter(Boolean).join(' ');
 });
 
 const postalCodeCity = computed(() =>
-  [pickupLocation.value?.postalCode, pickupLocation.value?.city].filter(Boolean).join(' '),
+  [toValue(pickupLocation)?.postalCode, toValue(pickupLocation)?.city].filter(Boolean).join(' '),
 );
 
 const fullAddress = computed(() =>
-  [pickupLocation.value?.locationName, streetLine.value, postalCodeCity.value].filter(Boolean).join(', '),
+  [toValue(pickupLocation)?.locationName, toValue(streetLine), toValue(postalCodeCity)].filter(Boolean).join(', '),
 );
 </script>
