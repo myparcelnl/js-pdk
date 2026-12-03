@@ -119,7 +119,10 @@ describe('ShipmentOptionsBox', () => {
     const pickupLocations = wrapper.findAllComponents({name: 'PickupLocation'});
 
     expect(pickupLocations).toHaveLength(1);
-    expect(pickupLocations[0].props()).toEqual({deliveryOptions, full: true});
+    expect(pickupLocations[0].props()).toEqual({
+      deliveryOptions: expect.objectContaining({pickupLocation: deliveryOptions.pickupLocation}),
+      full: true,
+    });
     expect(Boolean(pickupLocations[0].element.closest('form'))).toBe(inForm);
   });
 });

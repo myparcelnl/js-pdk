@@ -22,7 +22,8 @@ export const createPickupLocationField = (
     disabled: true,
     visibleWhen: ({form}) => isPickupDeliveryType(form.getValue(FIELD_DELIVERY_TYPE)),
     attributes: {
-      deliveryOptions: order.deliveryOptions,
+      // The field only shows while the form has pickup selected, so the saved delivery type does not apply.
+      deliveryOptions: {...order.deliveryOptions, deliveryType: DeliveryTypeName.Pickup},
       full: true,
     },
   });
