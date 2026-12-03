@@ -99,6 +99,7 @@ void (async () => {
         textColorError: 'text-red-600',
         textColorSuccess: 'text-green-600',
         whitespaceNoWrap: 'whitespace-nowrap',
+        visuallyHidden: 'sr-only',
       },
       components: {
         PdkBadge: DemoBadge,

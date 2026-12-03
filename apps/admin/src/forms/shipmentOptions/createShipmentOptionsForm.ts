@@ -11,10 +11,11 @@ import {createShipmentFormName} from '../../utils';
 import {useModalStore} from '../../stores';
 import {AdminModalKey} from '../../data';
 import {useAdminConfig, useContext} from '../../composables';
-import {useCapabilitiesAutoClear} from './useCapabilitiesAutoClear';
 import {wireProxyCapabilities} from './wireProxyCapabilities';
+import {useCapabilitiesAutoClear} from './useCapabilitiesAutoClear';
 import {type ShipmentOptionsRefs} from './types';
 import {createShipmentOptionField} from './fields/createShipmentOptionField';
+import {createPickupLocationField} from './fields/createPickupLocationField';
 import {createDeliveryTypeField} from './fields/createDeliveryTypeField';
 import {createCarrierField} from './fields/createCarrierField';
 import {
@@ -110,10 +111,7 @@ const collectAllOptionKeys = (carriers: {options?: Record<string, unknown> | nul
  * Instead of a hardcoded ALL_FIELDS list, refs are built from the union of
  * all carrier options in the dynamic context.
  */
-const buildDynamicRefs = (
-  order: Plugin.ModelContextOrderDataContext,
-  optionKeys: string[],
-): ShipmentOptionsRefs => {
+const buildDynamicRefs = (order: Plugin.ModelContextOrderDataContext, optionKeys: string[]): ShipmentOptionsRefs => {
   const refs: ShipmentOptionsRefs = {};
 
   // Static field refs
@@ -145,6 +143,7 @@ const createShipmentOptionsFields = (
     createCarrierField(refs, order.inheritedDeliveryOptions),
     createPackageTypeField(refs),
     createDeliveryTypeField(refs),
+    ...(order.deliveryOptions?.pickupLocation ? [createPickupLocationField(order)] : []),
     createLabelAmountField(refs),
     createDigitalStampRangeField(refs, order),
     ...createDimensionFields(refs),

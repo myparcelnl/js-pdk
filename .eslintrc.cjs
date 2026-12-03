@@ -30,6 +30,10 @@ module.exports = {
     {
       files: ['**/*.ts', '**/*.tsx'],
       extends: ['@myparcel-dev/eslint-config-prettier-typescript', '@myparcel-dev/eslint-config-import'],
+      parserOptions: {
+        // typescript-eslint shares one program per tsconfig. Without this, linting a .ts file first leaves the .vue files out of it.
+        extraFileExtensions: ['.vue'],
+      },
       rules: {
         '@typescript-eslint/explicit-function-return-type': 'off',
         '@typescript-eslint/no-misused-promises': 'off',

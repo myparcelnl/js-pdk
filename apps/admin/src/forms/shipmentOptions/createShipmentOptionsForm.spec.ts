@@ -40,6 +40,10 @@ vi.mock('./fields/createDeliveryTypeField', () => ({
   createDeliveryTypeField: () => ({name: '__static_deliveryType'}),
 }));
 
+vi.mock('./fields/createPickupLocationField', () => ({
+  createPickupLocationField: () => ({name: '__static_pickupLocation'}),
+}));
+
 vi.mock('./fields/createShipmentOptionField', () => ({
   createShipmentOptionField: (_refs: unknown, name: string) => ({name}),
 }));
@@ -51,7 +55,7 @@ vi.mock('./fieldFactoryRegistry', () => ({
 const mockedUseContext = vi.mocked(useContext);
 
 const dynamicOptionKeys = (form: unknown): string[] => {
-  const fields = (form as {fields: {name: string}[]}).fields;
+  const {fields} = form as {fields: {name: string}[]};
   const prefix = `${FIELD_SHIPMENT_OPTIONS_PREFIX}.`;
 
   return fields.filter((f) => f.name.startsWith(prefix)).map((f) => f.name.slice(prefix.length));
@@ -64,10 +68,7 @@ describe('createShipmentOptionsForm — dynamic option fields from carrier conte
 
   it('creates a field for the union of option keys across carriers', () => {
     mockedUseContext.mockReturnValue({
-      carriers: [
-        {options: {signature: {}, insurance: {}}},
-        {options: {insurance: {}, ageCheck: {}}},
-      ],
+      carriers: [{options: {signature: {}, insurance: {}}}, {options: {insurance: {}, ageCheck: {}}}],
     } as never);
 
     const form = createShipmentOptionsForm();
@@ -90,12 +91,7 @@ describe('createShipmentOptionsForm — dynamic option fields from carrier conte
 
   it('skips carriers without options but still collects keys from siblings', () => {
     mockedUseContext.mockReturnValue({
-      carriers: [
-        {options: {signature: {}}},
-        {},
-        {options: null},
-        {options: {ageCheck: {}}},
-      ],
+      carriers: [{options: {signature: {}}}, {}, {options: null}, {options: {ageCheck: {}}}],
     } as never);
 
     expect(dynamicOptionKeys(createShipmentOptionsForm()).sort()).toEqual(['ageCheck', 'signature']);
@@ -105,5 +101,28 @@ describe('createShipmentOptionsForm — dynamic option fields from carrier conte
     mockedUseContext.mockReturnValue({carriers: []} as never);
 
     expect(dynamicOptionKeys(createShipmentOptionsForm())).toEqual([]);
+  });
+});
+
+describe('createShipmentOptionsForm — pickup location field', () => {
+  const fieldNames = (form: unknown): string[] =>
+    (form as {fields: {name: string}[]}).fields.map((field) => field.name);
+
+  beforeEach(() => {
+    mockedUseContext.mockReturnValue({carriers: []} as never);
+  });
+
+  it('adds the pickup location field after the delivery type for an order with a pickup location', () => {
+    const form = createShipmentOptionsForm({deliveryOptions: {pickupLocation: {locationName: 'Test'}}} as never);
+    const names = fieldNames(form);
+
+    expect(names.indexOf('__static_pickupLocation')).toBe(names.indexOf('__static_deliveryType') + 1);
+  });
+
+  it.each([
+    ['an order without a pickup location', {deliveryOptions: {}}],
+    ['bulk edit', [{deliveryOptions: {pickupLocation: {locationName: 'Test'}}}, {deliveryOptions: {}}]],
+  ])('adds no pickup location field for %s', (_, orders) => {
+    expect(fieldNames(createShipmentOptionsForm(orders as never))).not.toContain('__static_pickupLocation');
   });
 });
