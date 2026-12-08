@@ -1,3 +1,13 @@
+## 4.1.6 (2026-12-08)
+
+### 🚀 Features
+
+- **admin:** show the chosen pickup location of an order ([#541](https://github.com/myparcelnl/js-pdk/pull/541))
+
+### ❤️ Thank You
+
+- Freek van Rijt
+
 # Changelog
 
 <!-- MONOWEAVE:BELOW -->

@@ -1,3 +1,17 @@
+## 2.2.4 (2026-12-08)
+
+### 🚀 Features
+
+- **admin:** show the chosen pickup location of an order ([#541](https://github.com/myparcelnl/js-pdk/pull/541))
+
+### 🧱 Updated Dependencies
+
+- Updated @myparcel-dev/pdk-common to 2.3.2
+
+### ❤️ Thank You
+
+- Freek van Rijt
+
 # Changelog
 
 <!-- MONOWEAVE:BELOW -->

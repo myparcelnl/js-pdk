@@ -1,3 +1,7 @@
+## 2.3.2 (2026-12-08)
+
+This was a version bump only for @myparcel-dev/pdk-common to align it with other projects, there were no code changes.
+
 # Changelog
 
 <!-- MONOWEAVE:BELOW -->
