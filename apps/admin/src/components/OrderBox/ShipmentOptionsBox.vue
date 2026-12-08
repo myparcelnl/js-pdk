@@ -9,6 +9,19 @@
     </template>
 
     <template #default>
+      <!-- Before export, the shipment options form shows the pickup location. -->
+      <PdkRow v-if="isExported && data?.deliveryOptions?.pickupLocation">
+        <PdkCol>
+          <div>
+            <DeliveryOptionsDeliveryType :delivery-options="data.deliveryOptions" />
+
+            <PickupLocation
+              :delivery-options="data.deliveryOptions"
+              full />
+          </div>
+        </PdkCol>
+      </PdkRow>
+
       <PdkRow>
         <PdkCol>
           <template v-if="isExported">
@@ -32,7 +45,7 @@
 
 <script lang="ts" setup>
 import {computed, toValue} from 'vue';
-import {ShipmentOptionsForm} from '../common';
+import {DeliveryOptionsDeliveryType, PickupLocation, ShipmentOptionsForm} from '../common';
 import {instantiateActions} from '../../services';
 import {AdminIcon, NotificationCategory, OrderMode} from '../../data';
 import {useLanguage, useOrderData, useOrderMode} from '../../composables';

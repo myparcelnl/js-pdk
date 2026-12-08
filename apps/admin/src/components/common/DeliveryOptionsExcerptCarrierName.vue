@@ -1,9 +1,6 @@
 <template>
-  <CarrierLogo
-    v-if="carrierData"
-    :carrier="carrierData" />
-
-  <template v-if="carrierData">&nbsp;&nbsp;</template>
+  <!-- The wrapper keeps the logo on the first line when the parent is a flex row. -->
+  <span v-if="carrierData"> <CarrierLogo :carrier="carrierData" />&nbsp;&nbsp; </span>
 </template>
 
 <script lang="ts" setup>

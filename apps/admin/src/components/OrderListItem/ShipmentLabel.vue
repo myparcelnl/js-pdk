@@ -24,12 +24,16 @@
         <ShipmentStatus :shipment-id="shipmentId" />
       </div>
     </div>
+
+    <PickupLocation
+      v-if="data?.deliveryOptions?.pickupLocation"
+      :delivery-options="data.deliveryOptions" />
   </PdkShipmentLabelWrapper>
 </template>
 
 <script lang="ts" setup>
 import {toRefs} from 'vue';
-import {DeliveryOptionsPackageType, ShipmentBarcode, ShipmentStatus} from '../common';
+import {DeliveryOptionsPackageType, PickupLocation, ShipmentBarcode, ShipmentStatus} from '../common';
 import {useQueryStore} from '../../stores';
 import {useAdminConfig, useShipmentData} from '../../composables';
 
