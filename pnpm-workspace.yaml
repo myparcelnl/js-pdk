@@ -1,6 +1,4 @@
 allowBuilds:
-  '@fortawesome/fontawesome-free': false
-  '@parcel/watcher': false
   esbuild: false
   nx: false
   vue-demi: false
