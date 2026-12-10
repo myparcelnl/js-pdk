@@ -45,10 +45,6 @@ jobs:
         with:
           target: 'build'
 
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./apps/admin-demo/dist
-
       # Not nx release publish: it runs npm view, which npm refuses in a repository whose devEngines names pnpm.
       - name: 'Release'
         #language=bash
@@ -71,24 +67,10 @@ jobs:
     uses: ./.github/workflows/rebase-prs.yml
     secrets: inherit
 
-  deploy:
-    needs: release
-    runs-on: ubuntu-22.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
-
   notify-on-failure:
     needs:
       - test
       - release
-      - deploy
     if: always() && contains(needs.*.result, 'failure')
     uses: myparcelnl/actions/.github/workflows/notify-on-failure.yml@v6
     secrets: inherit
