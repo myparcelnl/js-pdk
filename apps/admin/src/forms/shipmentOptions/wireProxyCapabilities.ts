@@ -43,11 +43,11 @@ const resolveOrderInput = (form: FormInstance, order: Plugin.ModelContextOrderDa
 
 /**
  * Divide the weight over the labels, rounded up to a whole gram so the capabilities check never
- * underestimates. A label amount that is not a number of at least 1 (empty input, TriState.Inherit)
- * counts as one label.
+ * underestimates. A fractional label amount is rounded down, the same as the PDK `(int)` cast. A label
+ * amount that is not a number of at least 1 (empty input, TriState.Inherit) counts as one label.
  */
 const resolveWeightPerLabel = (weight: number, labelAmountRaw: unknown): number => {
-  const labelAmount = Number(labelAmountRaw);
+  const labelAmount = Math.floor(Number(labelAmountRaw));
 
   if (!Number.isFinite(labelAmount) || labelAmount <= 1) {
     return weight;

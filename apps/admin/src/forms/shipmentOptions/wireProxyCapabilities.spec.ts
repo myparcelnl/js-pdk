@@ -1,5 +1,5 @@
 import {effectScope, nextTick, ref} from 'vue';
-import {describe, expect, it, vi, beforeEach} from 'vitest';
+import {afterEach, describe, expect, it, vi, beforeEach} from 'vitest';
 import {BackendEndpoint, TriState} from '@myparcel-dev/pdk-common';
 import {FIELD_CARRIER, FIELD_DELIVERY_TYPE, FIELD_LABEL_AMOUNT, FIELD_MANUAL_WEIGHT, FIELD_PACKAGE_TYPE} from './field';
 
@@ -118,14 +118,23 @@ describe('wireProxyCapabilities', () => {
   });
 
   describe('weight per label', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     const waitForDebounce = async () => {
-      await new Promise((resolve) => {
-        setTimeout(resolve, 150);
-      });
+      // Imported here and not at the top: a static import loads the mocked query modules before the mocks exist.
+      const {DEBOUNCE_MS} = await import('./useCapabilitiesWatcher');
+
+      await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
       await nextTick();
     };
 
-    const wire = async (values: Record<string, unknown>, initialWeight: number) => {
+    const wire = async (values: Record<string, unknown>, initialWeight: number | undefined) => {
       const form = buildForm({
         [FIELD_CARRIER]: 'POSTNL',
         [FIELD_PACKAGE_TYPE]: 'PACKAGE',
@@ -138,7 +147,12 @@ describe('wireProxyCapabilities', () => {
       const {wireProxyCapabilities} = await import('./wireProxyCapabilities');
 
       scope.run(() => {
-        wireProxyCapabilities(form as never, orderShape('NL', initialWeight));
+        wireProxyCapabilities(
+          form as never,
+          initialWeight === undefined
+            ? ({externalIdentifier: 'order-1', shippingAddress: {cc: 'NL'}, physicalProperties: {}} as never)
+            : orderShape('NL', initialWeight),
+        );
       });
 
       const orderInputRef = useOrderCapabilitiesQueryMock.mock.calls[0][0] as {value: {weight?: number}};
@@ -186,6 +200,26 @@ describe('wireProxyCapabilities', () => {
       await waitForDebounce();
 
       expect(orderInputRef.value.weight).toBe(22500);
+
+      scope.stop();
+    });
+
+    it('leaves the weight undefined when the order has no weight', async () => {
+      const {scope, orderInputRef, selectionRef} = await wire({[FIELD_LABEL_AMOUNT]: 2}, undefined);
+
+      expect(orderInputRef.value.weight).toBeUndefined();
+      expect(selectionRef.value.weight).toBeUndefined();
+
+      scope.stop();
+    });
+
+    it.each([
+      [2.9, 22500],
+      [1.5, 45000],
+    ])('rounds a label amount of %s down, like the PDK, and uses %s', async (labelAmount, expected) => {
+      const {scope, orderInputRef} = await wire({[FIELD_LABEL_AMOUNT]: labelAmount}, 45000);
+
+      expect(orderInputRef.value.weight).toBe(expected);
 
       scope.stop();
     });
