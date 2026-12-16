@@ -8,10 +8,14 @@ import {defaultUpdateDeliveryOptions} from './defaultUpdateDeliveryOptions';
 
 /** @vitest-environment happy-dom */
 
-const doTestSetup = async (originalPackageType?: PackageTypeName): Promise<void> => {
+const doTestSetup = async (
+  originalPackageType?: PackageTypeName,
+  resolvedPackageTypes?: Partial<Record<PackageTypeName, PackageTypeName>>,
+): Promise<void> => {
   tests.getMockDeliveryOptionsConfig.mockReturnValueOnce({
     ...tests.getMockDeliveryOptionsConfig(),
     packageType: originalPackageType,
+    resolvedPackageTypes,
   });
 
   const mockCheckoutContext = tests.getMockCheckoutContext();
@@ -65,6 +69,24 @@ describe('defaultUpdateDeliveryOptions', () => {
     },
     {
       originalPackageType: PackageTypeName.Package,
+      resolvedPackageTypes: {[PackageTypeName.Mailbox]: PackageTypeName.Mailbox},
+      shippingMethod: 'sm_mailbox',
+      expectedPackageType: PackageTypeName.Mailbox,
+    },
+    {
+      originalPackageType: PackageTypeName.Package,
+      resolvedPackageTypes: {[PackageTypeName.Mailbox]: PackageTypeName.Package},
+      shippingMethod: 'sm_mailbox',
+      expectedPackageType: PackageTypeName.Package,
+    },
+    {
+      originalPackageType: PackageTypeName.Mailbox,
+      resolvedPackageTypes: {[PackageTypeName.Package]: PackageTypeName.Package},
+      shippingMethod: 'sm_package',
+      expectedPackageType: PackageTypeName.Package,
+    },
+    {
+      originalPackageType: PackageTypeName.Package,
       shippingMethod: 'sm_digital_stamp',
       expectedPackageType: PackageTypeName.DigitalStamp,
     },
@@ -74,9 +96,9 @@ describe('defaultUpdateDeliveryOptions', () => {
       expectedPackageType: PackageTypeName.PackageSmall,
     },
   ])(
-    'returns $expectedPackageType when original is $originalPackageType and shipping method is $shippingMethod',
-    async ({originalPackageType, expectedPackageType, shippingMethod}) => {
-      await doTestSetup(originalPackageType);
+    'returns $expectedPackageType when original is $originalPackageType, resolved is $resolvedPackageTypes and shipping method is $shippingMethod',
+    async ({originalPackageType, resolvedPackageTypes, expectedPackageType, shippingMethod}) => {
+      await doTestSetup(originalPackageType, resolvedPackageTypes);
 
       const checkout = useCheckoutStore();
       const deliveryOptions = useDeliveryOptionsStore();

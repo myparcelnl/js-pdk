@@ -11,7 +11,17 @@ export const defaultUpdateDeliveryOptions: NonNullable<CheckoutDeliveryOptionsSe
   /**
    * Try to get the package type based on shipping method. If it's not found, use the original package type.
    */
-  const packageType = deliveryOptions.state.settings.getPackageType() ?? deliveryOptions.state.originalPackageType;
+  const shippingMethodPackageType = deliveryOptions.state.settings.getPackageType();
+
+  /**
+   * The server resolves the package type of the cart for each package type a shipping method can be linked to. For
+   * example, a mailbox shipping method resolves to a package when the products do not fit in a mailbox.
+   */
+  const resolvedPackageType = shippingMethodPackageType
+    ? baseConfig?.resolvedPackageTypes?.[shippingMethodPackageType]
+    : undefined;
+
+  const packageType = resolvedPackageType ?? shippingMethodPackageType ?? deliveryOptions.state.originalPackageType;
 
   return {
     ...baseConfig,
