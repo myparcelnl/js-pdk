@@ -324,8 +324,6 @@ export namespace Plugin {
     pickupLocationsDefaultView: string;
     priceStandardDelivery: number;
     carrierSettings: unknown[];
-    /** Package type of the cart per package type a shipping method can be linked to. */
-    resolvedPackageTypes?: Partial<Record<string, string>>;
     /** Whether the context was built for a business recipient. Decides which carriers it holds. */
     isBusiness: boolean;
     /** The cart weight. Missing or null when no deliverable line has a weight. */

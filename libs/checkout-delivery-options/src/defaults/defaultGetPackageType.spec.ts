@@ -1,31 +1,31 @@
 // @vitest-environment happy-dom
 
 import {describe, expect, it} from 'vitest';
-import {tests, useCheckoutStore} from '@myparcel-dev/pdk-checkout-common';
+import {tests, usePdkCheckout} from '@myparcel-dev/pdk-checkout-common';
 import {PackageTypeName} from '@myparcel-dev/constants';
+import {initializeCheckoutDeliveryOptions} from '../initializeCheckoutDeliveryOptions';
 import {defaultGetPackageType} from './defaultGetPackageType';
 
-type TestInput = [string, PackageTypeName | undefined];
+type TestInput = [string | undefined, PackageTypeName | undefined];
 
 describe('defaultGetPackageType', () => {
   it.each([
-    ['flat_rate:1', PackageTypeName.Package],
-    ['flat_rate:2', PackageTypeName.PackageSmall],
-    ['flat_rate:3', PackageTypeName.Mailbox],
-    ['flat_rate:4', PackageTypeName.Mailbox],
-    ['flat_rate:5', PackageTypeName.DigitalStamp],
-    ['flat_rate:6', PackageTypeName.Letter],
-    ['standard', undefined],
-  ] satisfies TestInput[])('returns the package type for shipping method %s', async (shippingMethod, result) => {
-    expect.assertions(2);
+    [PackageTypeName.Package, PackageTypeName.Package],
+    [PackageTypeName.PackageSmall, PackageTypeName.PackageSmall],
+    [PackageTypeName.Mailbox, PackageTypeName.Mailbox],
+    [PackageTypeName.DigitalStamp, PackageTypeName.DigitalStamp],
+    [PackageTypeName.Letter, PackageTypeName.Letter],
+    ['not_a_package_type', undefined],
+    [undefined, undefined],
+  ] satisfies TestInput[])('returns %s from the server as %s', async (packageType, result) => {
+    tests.getMockDeliveryOptionsConfig.mockReturnValueOnce({
+      ...tests.getMockDeliveryOptionsConfig(),
+      packageType,
+    });
 
-    tests.mockShippingMethod(shippingMethod);
     await tests.mockPdkCheckout();
+    usePdkCheckout().onInitialize(() => initializeCheckoutDeliveryOptions());
 
-    const packageType = defaultGetPackageType();
-    const checkout = useCheckoutStore();
-
-    expect(packageType).toBe(result);
-    expect(checkout.state.form.shippingMethod).toBe(shippingMethod);
+    expect(defaultGetPackageType()).toBe(result);
   });
 });
