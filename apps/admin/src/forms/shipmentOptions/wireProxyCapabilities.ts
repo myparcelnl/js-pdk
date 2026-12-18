@@ -12,7 +12,7 @@ import {
   type OrderCapabilitiesInput,
 } from '../../actions/composables/queries/account/useOrderCapabilitiesQuery';
 import {useCapabilitiesWatcher, type FormInput, type OrderInput} from './useCapabilitiesWatcher';
-import {FIELD_CARRIER, FIELD_DELIVERY_TYPE, FIELD_MANUAL_WEIGHT, FIELD_PACKAGE_TYPE} from './field';
+import {FIELD_CARRIER, FIELD_DELIVERY_TYPE, FIELD_LABEL_AMOUNT, FIELD_MANUAL_WEIGHT, FIELD_PACKAGE_TYPE} from './field';
 
 /**
  * Resolve the order-scoped capabilities input from the form + order.
@@ -22,18 +22,38 @@ import {FIELD_CARRIER, FIELD_DELIVERY_TYPE, FIELD_MANUAL_WEIGHT, FIELD_PACKAGE_T
  * `FIELD_MANUAL_WEIGHT` wins when set — it carries `TriState.Inherit` (-1) when unset, and only a
  * positive number is a real override; otherwise fall back to the order's initial weight.
  *
+ * The weight is divided by the label amount, because each label carries its own share of the order
+ * weight on export (see the PDK `PdkOrderCollection::generateShipments()`). Without this, a heavy order
+ * with several labels gets no package type that fits the total weight.
+ *
  * `isBusiness` is the PDK-derived recipient flag (from the company name), forwarded as-is — no
  * company or other PII is handled here.
  */
 const resolveOrderInput = (form: FormInstance, order: Plugin.ModelContextOrderDataContext): OrderInput => {
   const manualWeightRaw = form.getValue(FIELD_MANUAL_WEIGHT);
   const manualWeight = typeof manualWeightRaw === 'number' && manualWeightRaw > 0 ? manualWeightRaw : undefined;
+  const weight = manualWeight ?? order.physicalProperties?.initialWeight;
 
   return {
     cc: order.shippingAddress?.cc,
-    weight: manualWeight ?? order.physicalProperties?.initialWeight,
+    weight: weight === undefined ? undefined : resolveWeightPerLabel(weight, form.getValue(FIELD_LABEL_AMOUNT)),
     isBusiness: order.shippingAddress?.isBusiness,
   };
+};
+
+/**
+ * Divide the weight over the labels, rounded up to a whole gram so the capabilities check never
+ * underestimates. A fractional label amount is rounded down, the same as the PDK `(int)` cast. A label
+ * amount that is not a number of at least 1 (empty input, TriState.Inherit) counts as one label.
+ */
+const resolveWeightPerLabel = (weight: number, labelAmountRaw: unknown): number => {
+  const labelAmount = Math.floor(Number(labelAmountRaw));
+
+  if (!Number.isFinite(labelAmount) || labelAmount <= 1) {
+    return weight;
+  }
+
+  return Math.ceil(weight / labelAmount);
 };
 
 /**
@@ -45,16 +65,16 @@ const resolveOrderInput = (form: FormInstance, order: Plugin.ModelContextOrderDa
  * The two queries serve different concerns:
  *
  * - **Order query** drives the carrier / packageType / deliveryType dropdowns from each
- *   carrier's flat union arrays. Refetches only when destination, weight or the recipient
- *   business flag change.
+ *   carrier's flat union arrays. Refetches only when destination, weight (per label) or the
+ *   recipient business flag change.
  * - **Shipment query** drives per-option metadata (`isRequired`, `requires`, `excludes`, and the
  *   insurance `min` / `max`) for the chosen combination. Refetches when any axis of the selection
  *   changes; the empty-result case is the invalid-combo signal consumed by
  *   `useCapabilitiesAutoClear`.
  *
  * Manual-weight reactivity: weight is sourced from `FIELD_MANUAL_WEIGHT` when the user has set
- * one, otherwise from `order.physicalProperties.initialWeight`. Both queries refetch when
- * weight changes through the slider.
+ * one, otherwise from `order.physicalProperties.initialWeight`, divided by `FIELD_LABEL_AMOUNT`.
+ * Both queries refetch when the weight or the label amount changes, without saving first.
  *
  * Skipped for bulk forms (no single orderId) and for orders without an externalIdentifier (no
  * key to register under).

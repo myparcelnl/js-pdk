@@ -1,7 +1,7 @@
 import {effectScope, nextTick, ref} from 'vue';
-import {describe, expect, it, vi, beforeEach} from 'vitest';
+import {afterEach, describe, expect, it, vi, beforeEach} from 'vitest';
 import {BackendEndpoint, TriState} from '@myparcel-dev/pdk-common';
-import {FIELD_CARRIER, FIELD_DELIVERY_TYPE, FIELD_MANUAL_WEIGHT, FIELD_PACKAGE_TYPE} from './field';
+import {FIELD_CARRIER, FIELD_DELIVERY_TYPE, FIELD_LABEL_AMOUNT, FIELD_MANUAL_WEIGHT, FIELD_PACKAGE_TYPE} from './field';
 
 const queryStoreMock = {
   register: vi.fn(),
@@ -115,6 +115,125 @@ describe('wireProxyCapabilities', () => {
     expect(orderInputRef.value.weight).toBe(4200);
 
     scope.stop();
+  });
+
+  describe('weight per label', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const waitForDebounce = async () => {
+      // Imported here and not at the top: a static import loads the mocked query modules before the mocks exist.
+      const {DEBOUNCE_MS} = await import('./useCapabilitiesWatcher');
+
+      await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+      await nextTick();
+    };
+
+    const wire = async (values: Record<string, unknown>, initialWeight: number | undefined) => {
+      const form = buildForm({
+        [FIELD_CARRIER]: 'POSTNL',
+        [FIELD_PACKAGE_TYPE]: 'PACKAGE',
+        [FIELD_DELIVERY_TYPE]: 'STANDARD',
+        [FIELD_MANUAL_WEIGHT]: TriState.Inherit,
+        ...values,
+      });
+
+      const scope = effectScope();
+      const {wireProxyCapabilities} = await import('./wireProxyCapabilities');
+
+      scope.run(() => {
+        wireProxyCapabilities(
+          form as never,
+          initialWeight === undefined
+            ? ({externalIdentifier: 'order-1', shippingAddress: {cc: 'NL'}, physicalProperties: {}} as never)
+            : orderShape('NL', initialWeight),
+        );
+      });
+
+      const orderInputRef = useOrderCapabilitiesQueryMock.mock.calls[0][0] as {value: {weight?: number}};
+      const selectionRef = useShipmentCapabilitiesQueryMock.mock.calls[0][0] as {value: {weight?: number}};
+
+      return {form, scope, orderInputRef, selectionRef};
+    };
+
+    it('divides the order weight by the label amount for both queries', async () => {
+      const {scope, orderInputRef, selectionRef} = await wire({[FIELD_LABEL_AMOUNT]: 2}, 45000);
+
+      expect(orderInputRef.value.weight).toBe(22500);
+      expect(selectionRef.value.weight).toBe(22500);
+
+      scope.stop();
+    });
+
+    it('divides the manual weight by the label amount', async () => {
+      const {scope, orderInputRef} = await wire({[FIELD_MANUAL_WEIGHT]: 40000, [FIELD_LABEL_AMOUNT]: 4}, 2500);
+
+      expect(orderInputRef.value.weight).toBe(10000);
+
+      scope.stop();
+    });
+
+    it('rounds the weight per label up to a whole gram', async () => {
+      const {scope, orderInputRef} = await wire({[FIELD_LABEL_AMOUNT]: 2}, 45001);
+
+      expect(orderInputRef.value.weight).toBe(22501);
+
+      scope.stop();
+    });
+
+    it('recalculates the weight when the label amount changes without saving', async () => {
+      const {form, scope, orderInputRef} = await wire({[FIELD_LABEL_AMOUNT]: 1}, 45000);
+
+      expect(orderInputRef.value.weight).toBe(45000);
+
+      form.setExternally(FIELD_LABEL_AMOUNT, 3);
+      await waitForDebounce();
+
+      expect(orderInputRef.value.weight).toBe(15000);
+
+      form.setExternally(FIELD_LABEL_AMOUNT, 2);
+      await waitForDebounce();
+
+      expect(orderInputRef.value.weight).toBe(22500);
+
+      scope.stop();
+    });
+
+    it('leaves the weight undefined when the order has no weight', async () => {
+      const {scope, orderInputRef, selectionRef} = await wire({[FIELD_LABEL_AMOUNT]: 2}, undefined);
+
+      expect(orderInputRef.value.weight).toBeUndefined();
+      expect(selectionRef.value.weight).toBeUndefined();
+
+      scope.stop();
+    });
+
+    it.each([
+      [2.9, 22500],
+      [1.5, 45000],
+    ])('rounds a label amount of %s down, like the PDK, and uses %s', async (labelAmount, expected) => {
+      const {scope, orderInputRef} = await wire({[FIELD_LABEL_AMOUNT]: labelAmount}, 45000);
+
+      expect(orderInputRef.value.weight).toBe(expected);
+
+      scope.stop();
+    });
+
+    it.each([undefined, null, '', 0, -1, Number.NaN])(
+      'uses the full weight when the label amount is %s',
+      async (labelAmount) => {
+        const {scope, orderInputRef} = await wire({[FIELD_LABEL_AMOUNT]: labelAmount}, 45000);
+
+        expect(orderInputRef.value.weight).toBe(45000);
+
+        scope.stop();
+      },
+    );
   });
 
   it('forwards the recipient business flag from the order shipping address to both queries', async () => {
