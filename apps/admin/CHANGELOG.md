@@ -1,3 +1,13 @@
+## 2.4.3 (2026-12-18)
+
+### 🩹 Fixes
+
+- **admin:** request capabilities with the weight per label ([#546](https://github.com/myparcelnl/js-pdk/pull/546))
+
+### ❤️ Thank You
+
+- Jochem Gravendeel @GravendeelJochem
+
 ## 2.4.2 (2026-12-08)
 
 ### 🚀 Features
