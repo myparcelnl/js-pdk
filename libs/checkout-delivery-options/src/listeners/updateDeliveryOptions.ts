@@ -26,6 +26,9 @@ export const updateDeliveryOptions: StoreCallbackUpdate<CheckoutStoreState> = as
   if (oldState && oldCountry !== newCountry) {
     await deliveryOptions.set({enabled: false});
     await updateContext();
+  } else if (oldState && oldState.form[PdkField.ShippingMethod] !== newState.form[PdkField.ShippingMethod]) {
+    // The package type depends on the shipping method, and only the server knows the products in the cart.
+    await updateContext();
   }
 
   const enabled = await shippingMethodHasDeliveryOptions(newState.form[PdkField.ShippingMethod]);

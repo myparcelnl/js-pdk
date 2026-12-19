@@ -1,6 +1,7 @@
 /** @vitest-environment happy-dom */
 import {beforeEach, describe, expect, it} from 'vitest';
 import {AddressType, tests, updateCheckoutForm, usePdkCheckout} from '@myparcel-dev/pdk-checkout-common';
+import {PackageTypeName} from '@myparcel-dev/constants';
 import {useDeliveryOptionsStore} from '../utils';
 import {initializeCheckoutDeliveryOptions} from '../initializeCheckoutDeliveryOptions';
 
@@ -92,5 +93,54 @@ describe('updateDeliveryOptions - ship-to-different-address toggle (billing NL /
     await flush();
 
     expect(tests.doRequestSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateDeliveryOptions - shipping method change', () => {
+  const formDataWith = (shippingMethod: string): Record<string, string> => ({
+    ...formDataFor(AddressType.Billing),
+    'shipping-method': shippingMethod,
+  });
+
+  beforeEach(async () => {
+    // The server calculated a package for the new shipping method, for example because the products do not fit in a
+    // mailbox.
+    const context = tests.getMockCheckoutContext();
+
+    tests.doRequestSpy.mockResolvedValue({
+      data: {context: [{checkout: {...context, config: {...context.config, packageType: PackageTypeName.Package}}}]},
+    });
+    tests.getFormDataSpy.mockReturnValue(formDataWith('standard'));
+    tests.getMockDeliveryOptionsConfig.mockReturnValueOnce({
+      ...tests.getMockDeliveryOptionsConfig(),
+      packageType: PackageTypeName.Mailbox,
+    });
+
+    await tests.mockPdkCheckout();
+    usePdkCheckout().onInitialize(() => initializeCheckoutDeliveryOptions());
+  });
+
+  it('fetches the context for the new shipping method and uses its package type', async () => {
+    tests.doRequestSpy.mockClear();
+
+    tests.getFormDataSpy.mockReturnValue(formDataWith('flat_rate:3'));
+    updateCheckoutForm();
+    await flush();
+
+    expect(tests.doRequestSpy).toHaveBeenCalledWith(
+      expect.objectContaining({parameters: {shippingMethod: 'flat_rate:3'}}),
+    );
+    expect(useDeliveryOptionsStore().state.configuration.config.packageType).toBe(PackageTypeName.Package);
+  });
+
+  it('does not fetch the context when the shipping method does not change', async () => {
+    tests.doRequestSpy.mockClear();
+
+    tests.getFormDataSpy.mockReturnValue({...formDataWith('standard'), 'b-city': 'Utrecht'});
+    updateCheckoutForm();
+    await flush();
+
+    expect(tests.doRequestSpy).not.toHaveBeenCalled();
+    expect(useDeliveryOptionsStore().state.configuration.config.packageType).toBe(PackageTypeName.Mailbox);
   });
 });
