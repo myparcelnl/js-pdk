@@ -27,15 +27,13 @@ const resolveCarrierIdentifier = (input: string | number): CarrierNameOrId => {
 
   const normalized = input.replace(/_/g, '').toLowerCase();
 
-  if (KNOWN_CARRIER_NAMES.has(normalized)) {
-    return normalized as CarrierNameOrId;
+  if (!KNOWN_CARRIER_NAMES.has(normalized)) {
+    // eslint-disable-next-line no-console
+    console.warn(`[useFetchCarrier] Unknown carrier identifier "${input}", it may cause issues.`);
   }
 
-  // eslint-disable-next-line no-console
-  console.warn(`[useFetchCarrier] Unknown carrier identifier "${input}", it may cause issues.`);
-
-  // Cast input as CarrierNameOrId, even if it's not valid, to allow the query to run and return an error from the API if it's truly invalid.
-  return input as CarrierNameOrId;
+  // The carriers endpoint knows a carrier by its lowercase name, also when @myparcel-dev/constants does not know it yet.
+  return normalized as CarrierNameOrId;
 };
 
 export const useFetchCarrier = (carrier?: string | number) => {
