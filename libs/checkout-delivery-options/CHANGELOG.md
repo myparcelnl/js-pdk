@@ -1,3 +1,13 @@
+## 2.2.5 (2026-12-22)
+
+### 🩹 Fixes
+
+- **checkout:** fetch the context when the shipping method changes ([#547](https://github.com/myparcelnl/js-pdk/pull/547))
+
+### ❤️ Thank You
+
+- Jochem Gravendeel @GravendeelJochem
+
 ## 2.2.4 (2026-12-08)
 
 ### 🚀 Features

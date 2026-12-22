@@ -1,6 +1,6 @@
 {
   "name": "@myparcel-dev/pdk-checkout-common",
-  "version": "2.2.4",
+  "version": "2.2.5",
   "repository": {
     "type": "git",
     "url": "https://github.com/myparcelnl/js-pdk.git",

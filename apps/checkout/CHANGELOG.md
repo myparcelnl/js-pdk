@@ -1,3 +1,7 @@
+## 2.2.5 (2026-12-22)
+
+This was a version bump only for @myparcel-dev/pdk-checkout to align it with other projects, there were no code changes.
+
 ## 2.2.4 (2026-12-08)
 
 ### 🚀 Features
