@@ -3,6 +3,7 @@
 import {createApp, defineComponent} from 'vue';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query';
+import {mockSpringCarrier} from '../../../__tests__/mocks/mockSpringCarrier';
 import {useFetchCarrier} from './useFetchCarrier';
 
 const getCarrier = vi.fn();
@@ -34,17 +35,7 @@ describe('useFetchCarrier', () => {
   });
 
   it('fetches a carrier that @myparcel-dev/constants does not know by its lowercase name', async () => {
-    getCarrier.mockResolvedValue([
-      {
-        id: 19,
-        name: 'spring',
-        human: 'Spring',
-        meta: {
-          logo_svg: '/skin/general-images/carrier-logos/svg/spring.svg',
-          logo_png: '/skin/general-images/carrier-logos/spring.png',
-        },
-      },
-    ]);
+    getCarrier.mockResolvedValue([mockSpringCarrier()]);
 
     await fetchCarrier('SPRING');
 
