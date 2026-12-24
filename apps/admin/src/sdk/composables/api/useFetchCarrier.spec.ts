@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import {createApp, defineComponent} from 'vue';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {mount} from '@vue/test-utils';
 import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query';
 import {mockSpringCarrier} from '../../../__tests__/mocks/mockSpringCarrier';
 import {useFetchCarrier} from './useFetchCarrier';
@@ -11,22 +11,13 @@ const getCarrier = vi.fn();
 vi.mock('../useMyParcelApi', () => ({useMyParcelApi: () => ({getCarrier})}));
 
 const fetchCarrier = async (carrier: string): Promise<void> => {
-  let query: ReturnType<typeof useFetchCarrier> | undefined;
-  const app = createApp(
-    defineComponent({
-      setup() {
-        query = useFetchCarrier(carrier);
-
-        return () => null;
-      },
-    }),
+  const wrapper = mount(
+    {setup: () => ({query: useFetchCarrier(carrier)}), render: () => null},
+    {global: {plugins: [[VueQueryPlugin, {queryClient: new QueryClient()}]]}},
   );
 
-  app.use(VueQueryPlugin, {queryClient: new QueryClient()});
-  app.mount(document.createElement('div'));
-
-  await query?.suspense();
-  app.unmount();
+  await wrapper.vm.query.suspense();
+  wrapper.unmount();
 };
 
 describe('useFetchCarrier', () => {
