@@ -1,3 +1,7 @@
+## 2.4.4 (2026-12-24)
+
+This was a version bump only for @myparcel-dev/pdk-admin-component-tests to align it with other projects, there were no code changes.
+
 ## 2.4.3 (2026-12-18)
 
 This was a version bump only for @myparcel-dev/pdk-admin-component-tests to align it with other projects, there were no code changes.

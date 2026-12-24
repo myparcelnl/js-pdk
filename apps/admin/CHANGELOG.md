@@ -1,3 +1,13 @@
+## 2.4.4 (2026-12-24)
+
+### 🩹 Fixes
+
+- **admin:** fix component tests with @vue/test-utils 2.6.0 ([#550](https://github.com/myparcelnl/js-pdk/pull/550))
+
+### ❤️ Thank You
+
+- Joeri van Veen
+
 ## 2.4.3 (2026-12-18)
 
 ### 🩹 Fixes
