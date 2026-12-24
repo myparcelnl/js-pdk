@@ -1,7 +1,6 @@
 import {vi} from 'vitest';
 import {config} from '@vue/test-utils';
 import {createTestingPinia} from '@pinia/testing';
-import {prefixComponent} from '../utils';
 import {type AdminAppConfig, type AdminComponentMap} from '../types';
 import {useQueryStore} from '../stores';
 import {globalLogger, LogLevel} from '../services';
@@ -12,7 +11,6 @@ import {
   createVueQueryPlugin,
   testIdDirective,
 } from '../pdk';
-import {allAdminComponentNames} from '../data';
 import {mockDefaultAppConfig, mockDefaultConfig, mockDefaultLogger} from './mocks';
 
 export const doComponentTestSetup = (components?: Partial<AdminComponentMap>): void => {
@@ -48,7 +46,6 @@ export const doComponentTestSetup = (components?: Partial<AdminComponentMap>): v
 
   config.global.directives.test = testIdDirective;
 
-  const stubsArray = allAdminComponentNames.map((name) => [prefixComponent(name), true]);
-
-  config.global.stubs = Object.fromEntries(stubsArray);
+  // Do not stub the registered Pdk* components: test-utils matches stubs by registration key and would replace them.
+  config.global.stubs = {};
 };
