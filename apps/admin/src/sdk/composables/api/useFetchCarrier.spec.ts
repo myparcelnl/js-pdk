@@ -3,7 +3,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {mount} from '@vue/test-utils';
 import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query';
-import {mockSpringCarrier} from '../../../__tests__/mocks/mockSpringCarrier';
+import {mockSpringCarrier} from '../../../__tests__/utils/mockSpringCarrier';
 import {useFetchCarrier} from './useFetchCarrier';
 
 const getCarrier = vi.fn();

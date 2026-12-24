@@ -3,7 +3,7 @@
 import {nextTick} from 'vue';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {mount} from '@vue/test-utils';
-import {mockSpringCarrier} from '../../__tests__/mocks/mockSpringCarrier';
+import {mockSpringCarrier} from '../../__tests__/utils/mockSpringCarrier';
 import {doComponentTestSetup, doComponentTestTeardown} from '../../__tests__';
 import CarrierLogo from './CarrierLogo.vue';
 
