@@ -32,7 +32,8 @@ const resolveCarrierIdentifier = (input: string | number): CarrierNameOrId => {
     console.warn(`[useFetchCarrier] Unknown carrier identifier "${input}", it may cause issues.`);
   }
 
-  // The carriers endpoint knows a carrier by its lowercase name, also when @myparcel-dev/constants does not know it yet.
+  // The carriers endpoint knows a carrier by its lowercase name without underscores, such as viatim for VIA_TIM.
+  // This also holds for a carrier that @myparcel-dev/constants does not know yet.
   return normalized as CarrierNameOrId;
 };
 
