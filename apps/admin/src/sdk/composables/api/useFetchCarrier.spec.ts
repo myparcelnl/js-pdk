@@ -25,11 +25,14 @@ describe('useFetchCarrier', () => {
     getCarrier.mockReset();
   });
 
-  it('fetches a carrier that @myparcel-dev/constants does not know by its lowercase name', async () => {
+  it.each([
+    ['SPRING', 'spring'],
+    ['VIA_TIM', 'viatim'],
+  ])('fetches the unknown carrier %s as %s', async (input, expected) => {
     getCarrier.mockResolvedValue([mockSpringCarrier()]);
 
-    await fetchCarrier('SPRING');
+    await fetchCarrier(input);
 
-    expect(getCarrier).toHaveBeenCalledWith({path: {carrier: 'spring'}});
+    expect(getCarrier).toHaveBeenCalledWith({path: {carrier: expected}});
   });
 });
